@@ -4,7 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>حسابي - Yellow Day</title>
+    <meta name="description" content="حسابك في Yellow Day: عرض بياناتك ومتابعة حالة طلباتك.">
+    <meta name="theme-color" content="#FFB800">
+    <link rel="icon" type="image/jpeg" href="pharmacy logo.jpeg">
+    <link rel="preconnect" href="https://ydjuatvywfjfcrycwsdu.supabase.co" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/theme.js"></script>
     <script src="js/supabase.js"></script>
     <style>
         .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; }
@@ -33,12 +38,12 @@
 
     <header>
         <div class="header-top">
-            <div class="logo">
-                <img src="pharmacy logo.jpeg" alt="Yellow Day" class="logo-img">
-            </div>
+            <a href="index.html" class="logo" aria-label="Yellow Day الصفحة الرئيسية">
+                <img src="pharmacy logo.jpeg" alt="شعار Yellow Day" class="logo-img" width="45" height="45">
+            </a>
             <div class="user-menu">
                 <a href="index.html">الرئيسية</a>
-                <a href="cart.html">🛒 <span id="cartCount">0</span></a>
+                <a href="cart.html" class="cart-icon" aria-label="سلة التسوق">🛒 <span id="cartCount">0</span></a>
             </div>
         </div>
     </header>
@@ -58,22 +63,7 @@
         </div>
     </div>
 
-    <button class="dark-mode-toggle-main" onclick="toggleDarkMode()" id="darkModeBtn" title="الوضع الليلي">🌙</button>
-
     <script>
-        function toggleDarkMode() {
-            document.body.classList.toggle('dark-mode');
-            const btn = document.getElementById('darkModeBtn');
-            const isDark = document.body.classList.contains('dark-mode');
-            btn.textContent = isDark ? '☀️' : '🌙';
-            btn.title = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
-            localStorage.setItem('yellowDayDarkMode', isDark ? 'on' : 'off');
-        }
-        if (localStorage.getItem('yellowDayDarkMode') === 'on') {
-            document.body.classList.add('dark-mode');
-            document.getElementById('darkModeBtn').textContent = '☀️';
-        }
-
         function logout() { localStorage.removeItem('yellowDayUser'); window.location.href = 'index.html'; }
         
         function getStatusBadge(status) {

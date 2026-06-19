@@ -4,18 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تسجيل الدخول - Yellow Day</title>
+    <meta name="description" content="تسجيل الدخول إلى حسابك في صيدلية Yellow Day اونلاين.">
+    <meta name="theme-color" content="#FFB800">
+    <link rel="icon" type="image/jpeg" href="pharmacy logo.jpeg">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/theme.js"></script>
 </head>
 <body>
 
     <header>
         <div class="header-top">
-            <div class="logo">
-                <img src="pharmacy logo.jpeg" alt="Yellow Day" class="logo-img">
-            </div>
+            <a href="index.html" class="logo" aria-label="Yellow Day الصفحة الرئيسية">
+                <img src="pharmacy logo.jpeg" alt="شعار Yellow Day" class="logo-img" width="45" height="45">
+            </a>
             <div class="user-menu">
                 <a href="index.html">الرئيسية</a>
-                <a href="cart.html">🛒 <span id="cartCount">0</span></a>
+                <a href="cart.html" class="cart-icon" aria-label="سلة التسوق">🛒 <span id="cartCount">0</span></a>
             </div>
         </div>
     </header>
@@ -23,8 +27,8 @@
     <div class="page-container">
         <h2>تسجيل الدخول</h2>
         <form id="loginForm">
-            <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="loginPhone" placeholder="09XXXXXXXX" required></div>
-            <div class="form-group"><label>كلمة المرور</label><input type="password" id="loginPassword" placeholder="كلمة المرور" required></div>
+            <div class="form-group"><label for="loginPhone">رقم الهاتف</label><input type="tel" id="loginPhone" placeholder="09XXXXXXXX" autocomplete="tel" required></div>
+            <div class="form-group"><label for="loginPassword">كلمة المرور</label><input type="password" id="loginPassword" placeholder="كلمة المرور" autocomplete="current-password" required></div>
             <button type="submit" class="btn">دخول</button>
         </form>
         <p class="link-text">ليس لديك حساب؟ <a href="signup.html">إنشاء حساب</a></p>

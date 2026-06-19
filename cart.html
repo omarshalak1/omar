@@ -4,16 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>سلة التسوق - Yellow Day</title>
+    <meta name="description" content="مراجعة سلة التسوق وإتمام طلبك من صيدلية Yellow Day.">
+    <meta name="theme-color" content="#FFB800">
+    <link rel="icon" type="image/jpeg" href="pharmacy logo.jpeg">
+    <link rel="preconnect" href="https://ydjuatvywfjfcrycwsdu.supabase.co" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/theme.js"></script>
     <script src="js/supabase.js"></script>
 </head>
 <body>
 
     <header>
         <div class="header-top">
-            <div class="logo">
-                <img src="pharmacy logo.jpeg" alt="Yellow Day" class="logo-img">
-            </div>
+            <a href="index.html" class="logo" aria-label="Yellow Day الصفحة الرئيسية">
+                <img src="pharmacy logo.jpeg" alt="شعار Yellow Day" class="logo-img" width="45" height="45">
+            </a>
             <div class="user-menu">
                 <a href="index.html">الرئيسية</a>
                 <a href="account.html">حسابي</a>
@@ -38,22 +43,6 @@
         </div>
     </div>
 
-    <button class="dark-mode-toggle-main" onclick="toggleDarkMode()" id="darkModeBtn" title="الوضع الليلي">🌙</button>
-
     <script src="js/cart.js"></script>
-    <script>
-        function toggleDarkMode() {
-            document.body.classList.toggle('dark-mode');
-            const btn = document.getElementById('darkModeBtn');
-            const isDark = document.body.classList.contains('dark-mode');
-            btn.textContent = isDark ? '☀️' : '🌙';
-            btn.title = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
-            localStorage.setItem('yellowDayDarkMode', isDark ? 'on' : 'off');
-        }
-        if (localStorage.getItem('yellowDayDarkMode') === 'on') {
-            document.body.classList.add('dark-mode');
-            document.getElementById('darkModeBtn').textContent = '☀️';
-        }
-    </script>
 </body>
 </html>

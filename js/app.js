@@ -1,11 +1,18 @@
 let products = [];
 let allBrands = [];
 
+// Unified filter state (category + brand + search are combined).
+const filterState = {
+    category: 'all',
+    brand: 'all',
+    search: ''
+};
+
 async function loadProducts() {
     products = await supabase.getProducts();
     extractBrands();
-    renderProducts(products);
     populateBrandFilter();
+    applyFilters();
 }
 
 function extractBrands() {
@@ -26,21 +33,56 @@ function populateBrandFilter() {
 }
 
 function filterByBrand() {
-    const brand = document.getElementById('brandFilter').value;
-    if (brand === 'all') {
-        renderProducts(products);
-    } else {
-        renderProducts(products.filter(p => p.brand === brand));
-    }
+    filterState.brand = document.getElementById('brandFilter').value;
+    applyFilters();
+}
+
+function setCategory(category) {
+    filterState.category = category;
+    applyFilters();
+}
+
+// Combine the active category, brand and search query into a single list.
+function applyFilters() {
+    const q = filterState.search.toLowerCase();
+    const filtered = products.filter(p => {
+        const matchesCategory =
+            filterState.category === 'all' || p.category === filterState.category;
+        const matchesBrand =
+            filterState.brand === 'all' || p.brand === filterState.brand;
+        const matchesSearch = !q ||
+            (p.name && p.name.toLowerCase().includes(q)) ||
+            (p.nameAr && p.nameAr.toLowerCase().includes(q)) ||
+            (p.desc && p.desc.toLowerCase().includes(q)) ||
+            (p.ingredient && p.ingredient.toLowerCase().includes(q)) ||
+            (p.category && p.category.toLowerCase().includes(q)) ||
+            (p.brand && p.brand.toLowerCase().includes(q));
+        return matchesCategory && matchesBrand && matchesSearch;
+    });
+    renderProducts(filtered);
+    updateResultsMeta(filtered.length);
+}
+
+function updateResultsMeta(count) {
+    const meta = document.getElementById('resultsMeta');
+    if (!meta) return;
+    if (products.length === 0) { meta.textContent = ''; return; }
+    const parts = [];
+    if (filterState.category !== 'all') parts.push(filterState.category);
+    if (filterState.brand !== 'all') parts.push(filterState.brand);
+    if (filterState.search) parts.push(`"${filterState.search}"`);
+    const suffix = parts.length ? ` ضمن ${parts.join(' / ')}` : '';
+    meta.textContent = `عرض ${count} ${count === 1 ? 'منتج' : 'منتج'}${suffix}`;
 }
 
 // ===== POPUP MESSAGE =====
 function showPopup(message, type) {
     const existing = document.querySelector('.stock-popup');
     if (existing) existing.remove();
-    
+
     const popup = document.createElement('div');
     popup.className = 'stock-popup';
+    popup.setAttribute('role', 'alert');
     popup.innerHTML = `
         <div class="stock-popup-content ${type}">
             <div class="popup-icon">${type === 'error' ? '❌' : type === 'warning' ? '⚠️' : '✅'}</div>
@@ -66,21 +108,21 @@ function saveCart(cart) {
 
 function addToCart(productId) {
     const product = products.find(p => p.id === productId);
-    
+
     if (!product || !product.inStock) {
         showPopup(`❌ عذراً، ${product ? product.nameAr : 'هذا المنتج'} غير متوفر حالياً`, 'error');
         return;
     }
-    
+
     let cart = getCart();
     const existing = cart.find(item => item.productId === productId);
     const currentQty = existing ? existing.quantity : 0;
-    
+
     if (currentQty + 1 > product.stockQuantity) {
         showPopup(`⚠️ عذراً، لا يمكن إضافة المزيد. الكمية المتاحة من ${product.nameAr} هي ${product.stockQuantity} فقط`, 'warning');
         return;
     }
-    
+
     if (existing) {
         existing.quantity += 1;
     } else {
@@ -88,7 +130,7 @@ function addToCart(productId) {
     }
     saveCart(cart);
     updateCartCount();
-    
+
     const btn = document.querySelector(`.add-to-cart[data-id="${productId}"]`);
     if (btn) {
         btn.textContent = '✓ تمت الإضافة';
@@ -124,8 +166,16 @@ function renderProducts(productList) {
     const list = productList || products;
     const grid = document.getElementById('productsGrid');
     if (!grid) return;
+    grid.setAttribute('aria-busy', 'false');
+
     if (list.length === 0) {
-        grid.innerHTML = '<p style="text-align:center;grid-column:1/-1;padding:40px;color:#888;">لا توجد منتجات</p>';
+        const hasFilters = filterState.category !== 'all' || filterState.brand !== 'all' || filterState.search;
+        grid.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">🔍</div>
+                <p>${hasFilters ? 'لا توجد منتجات مطابقة لبحثك' : 'لا توجد منتجات حالياً'}</p>
+                ${hasFilters ? '<button class="btn" onclick="resetFilters()">عرض كل المنتجات</button>' : ''}
+            </div>`;
         return;
     }
     grid.innerHTML = list.map(p => `
@@ -142,8 +192,9 @@ function renderProducts(productList) {
                 <div class="stock-row">${getStockLabel(p)}</div>
                 <div class="price-row">
                     <span class="price">${p.price} <span>دولار</span></span>
-                    <button class="add-to-cart ${!p.inStock ? 'disabled-btn' : ''}" data-id="${p.id}" 
+                    <button class="add-to-cart ${!p.inStock ? 'disabled-btn' : ''}" data-id="${p.id}"
                         onclick="event.stopPropagation(); addToCart(${p.id})"
+                        aria-label="${!p.inStock ? 'غير متوفر' : 'أضف ' + p.nameAr + ' للسلة'}"
                         ${!p.inStock ? 'disabled' : ''}>
                         ${!p.inStock ? 'غير متوفر' : 'أضف للسلة'}
                     </button>
@@ -153,26 +204,54 @@ function renderProducts(productList) {
     `).join('');
 }
 
-document.addEventListener('DOMContentLoaded', async function() {
+function resetFilters() {
+    filterState.category = 'all';
+    filterState.brand = 'all';
+    filterState.search = '';
+    const brandSelect = document.getElementById('brandFilter');
+    if (brandSelect) brandSelect.value = 'all';
+    const searchBar = document.getElementById('searchBar') || document.querySelector('.search-bar');
+    if (searchBar) searchBar.value = '';
+    setActiveNav('all');
+    applyFilters();
+}
+
+function setActiveNav(category) {
+    document.querySelectorAll('nav a[data-category]').forEach(a => {
+        a.classList.toggle('active', a.dataset.category === category);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', async function () {
     await loadProducts();
     updateCartCount();
-    
-    const searchBar = document.querySelector('.search-bar');
+
+    // Debounced live search.
+    const searchBar = document.getElementById('searchBar') || document.querySelector('.search-bar');
     if (searchBar) {
         searchBar.placeholder = 'ابحث عن منتج، مادة فعالة، ماركة...';
-        searchBar.addEventListener('input', function(e) {
-            const q = e.target.value.toLowerCase();
-            renderProducts(products.filter(p => 
-                p.name.toLowerCase().includes(q) || 
-                p.nameAr.includes(q) || 
-                (p.desc && p.desc.includes(q)) ||
-                (p.ingredient && p.ingredient.includes(q)) ||
-                (p.category && p.category.includes(q)) ||
-                (p.brand && p.brand.includes(q))
-            ));
+        let debounce;
+        searchBar.addEventListener('input', function (e) {
+            const value = e.target.value;
+            clearTimeout(debounce);
+            debounce = setTimeout(() => {
+                filterState.search = value.trim();
+                applyFilters();
+            }, 180);
         });
     }
-    
+
+    // Category filtering via the top navigation.
+    document.querySelectorAll('nav a[data-category]').forEach(link => {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            const category = this.dataset.category;
+            setActiveNav(category);
+            setCategory(category);
+            document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+
     const user = JSON.parse(localStorage.getItem('yellowDayUser'));
     const display = document.getElementById('userNameDisplay');
     if (display && user) {
@@ -180,8 +259,9 @@ document.addEventListener('DOMContentLoaded', async function() {
         display.href = 'account.html';
     }
 });
+
 // ===== VISITOR COUNTER =====
-(function() {
+(function () {
     let total = parseInt(localStorage.getItem('yellowDayTotalVisitors') || '0');
     total += 1;
     localStorage.setItem('yellowDayTotalVisitors', total.toString());

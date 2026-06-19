@@ -3,35 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yellow Day - صيدلية اونلاين</title>
+    <title>Yellow Day - صيدلية اونلاين | منتجات أصلية وتوصيل سريع</title>
+    <meta name="description" content="Yellow Day صيدليتك الموثوقة اونلاين في سوريا. منتجات أصلية 100%، عناية بالبشرة، مكملات غذائية وفيتامينات مع توصيل سريع ودفع آمن.">
+    <meta name="theme-color" content="#FFB800">
+    <meta name="keywords" content="صيدلية, اونلاين, سوريا, عناية بالبشرة, مكملات غذائية, فيتامينات, Yellow Day">
+
+    <!-- Open Graph / social sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Yellow Day - صيدلية اونلاين">
+    <meta property="og:description" content="منتجات أصلية 100% - توصيل سريع - دفع آمن">
+    <meta property="og:image" content="pharmacy logo.jpeg">
+    <meta property="og:locale" content="ar_SY">
+
+    <link rel="icon" type="image/jpeg" href="pharmacy logo.jpeg">
+    <link rel="apple-touch-icon" href="pharmacy logo.jpeg">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="preconnect" href="https://ydjuatvywfjfcrycwsdu.supabase.co" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/theme.js"></script>
 </head>
 <body>
+
+    <a href="#products" class="skip-link">تخطّي إلى المنتجات</a>
 
     <!-- Header -->
     <header>
         <div class="header-top">
-            <div class="logo">
-                <img src="pharmacy logo.jpeg" alt="Yellow Day" class="logo-img">
+            <a href="index.html" class="logo" aria-label="Yellow Day الصفحة الرئيسية">
+                <img src="pharmacy logo.jpeg" alt="شعار Yellow Day" class="logo-img" width="45" height="45">
                 <span>صيدليتك اونلاين</span>
-            </div>
+            </a>
             <div class="header-actions">
-                <input type="text" class="search-bar" placeholder="ابحث عن منتج...">
+                <label for="searchBar" class="visually-hidden">ابحث عن منتج</label>
+                <input type="search" id="searchBar" class="search-bar" placeholder="ابحث عن منتج..." aria-label="ابحث عن منتج">
                 <div class="user-menu">
                     <a href="account.html" id="userNameDisplay">حسابي</a>
-                    <a href="cart.html" class="cart-icon">
-                        🛒 <span id="cartCount">0</span>
+                    <a href="cart.html" class="cart-icon" aria-label="سلة التسوق">
+                        🛒 <span id="cartCount" aria-label="عدد المنتجات في السلة">0</span>
                     </a>
                 </div>
             </div>
         </div>
-        <nav>
-            <a href="index.html">الرئيسية</a>
-            <a href="#">العناية بالبشرة</a>
-            <a href="#">مكملات غذائية</a>
-            <a href="#">فيتامينات</a>
-            <a href="#">العروض</a>
-            <a href="#">تواصل معنا</a>
+        <nav aria-label="تصفية حسب التصنيف">
+            <a href="index.html" class="active" data-category="all">الرئيسية</a>
+            <a href="#products" data-category="عناية بالبشرة">العناية بالبشرة</a>
+            <a href="#products" data-category="مكملات غذائية">مكملات غذائية</a>
+            <a href="#products" data-category="فيتامينات">فيتامينات</a>
+            <a href="#products" data-category="أخرى">أخرى</a>
+            <a href="https://wa.me/963981779965" target="_blank" rel="noopener">تواصل معنا</a>
         </nav>
     </header>
 
@@ -40,34 +59,39 @@
         <div class="hero-content">
             <h2>صحتك وجمالك يهمنا</h2>
             <p>منتجات أصلية - توصيل سريع - دفع آمن</p>
-            <button onclick="window.location.href='#products'">تسوق الآن</button>
+            <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">تسوق الآن</button>
         </div>
     </section>
 
     <!-- Brand Filter -->
     <section class="brand-filter-section">
         <div class="brand-filter-container">
-            <label>🏷️ تصفية حسب الماركة:</label>
-            <select id="brandFilter" onchange="filterByBrand()">
+            <label for="brandFilter">🏷️ تصفية حسب الماركة:</label>
+            <select id="brandFilter" onchange="filterByBrand()" aria-label="تصفية حسب الماركة">
                 <option value="all">جميع الماركات</option>
             </select>
         </div>
     </section>
 
     <!-- Products Section -->
-    <section class="products-section" id="products">
-        <h2>منتجاتنا</h2>
-        <div class="products-grid" id="productsGrid">
-        </div>
-    </section>
+    <main>
+        <section class="products-section" id="products">
+            <h2>منتجاتنا</h2>
+            <p class="results-meta" id="resultsMeta" aria-live="polite"></p>
+            <div class="products-grid" id="productsGrid" aria-busy="true">
+                <!-- Skeleton placeholders while products load -->
+                <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                <div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+            </div>
+        </section>
+    </main>
 
     <!-- WhatsApp Floating Button -->
-    <a href="https://wa.me/963981779965" class="whatsapp-float" target="_blank" title="تواصل معنا واتساب">
+    <a href="https://wa.me/963981779965" class="whatsapp-float" target="_blank" rel="noopener" title="تواصل معنا واتساب" aria-label="تواصل معنا عبر واتساب">
         💬
     </a>
-
-    <!-- Dark Mode Toggle -->
-    <button class="dark-mode-toggle-main" onclick="toggleDarkMode()" id="darkModeBtn" title="الوضع الليلي">🌙</button>
 
     <!-- Footer -->
     <footer>
@@ -78,13 +102,14 @@
             </div>
             <div class="footer-section">
                 <h3>روابط سريعة</h3>
-                <a href="#">سياسة الخصوصية</a>
-                <a href="#">الشروط والأحكام</a>
-                <a href="#">اتصل بنا</a>
+                <a href="index.html">الرئيسية</a>
+                <a href="cart.html">سلة التسوق</a>
+                <a href="account.html">حسابي</a>
+                <a href="https://wa.me/963981779965" target="_blank" rel="noopener">اتصل بنا</a>
             </div>
             <div class="footer-section">
                 <h3>تواصل معنا</h3>
-                <p>📞 +963 981 779 965</p>
+                <p><a href="tel:+963981779965">📞 +963 981 779 965</a></p>
                 <p>📍 سوريا</p>
             </div>
         </div>
@@ -95,19 +120,5 @@
 
     <script src="js/supabase.js"></script>
     <script src="js/app.js"></script>
-    <script>
-        function toggleDarkMode() {
-            document.body.classList.toggle('dark-mode');
-            const btn = document.getElementById('darkModeBtn');
-            const isDark = document.body.classList.contains('dark-mode');
-            btn.textContent = isDark ? '☀️' : '🌙';
-            btn.title = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
-            localStorage.setItem('yellowDayDarkMode', isDark ? 'on' : 'off');
-        }
-        if (localStorage.getItem('yellowDayDarkMode') === 'on') {
-            document.body.classList.add('dark-mode');
-            document.getElementById('darkModeBtn').textContent = '☀️';
-        }
-    </script>
 </body>
 </html>
