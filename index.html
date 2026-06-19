@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yellow Day - صيدلية اونلاين</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-top">
+            <div class="logo">
+                <img src="pharmacy logo.jpeg" alt="Yellow Day" class="logo-img">
+                <span>صيدليتك اونلاين</span>
+            </div>
+            <div class="header-actions">
+                <input type="text" class="search-bar" placeholder="ابحث عن منتج...">
+                <div class="user-menu">
+                    <a href="account.html" id="userNameDisplay">حسابي</a>
+                    <a href="cart.html" class="cart-icon">
+                        🛒 <span id="cartCount">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <nav>
+            <a href="index.html">الرئيسية</a>
+            <a href="#">العناية بالبشرة</a>
+            <a href="#">مكملات غذائية</a>
+            <a href="#">فيتامينات</a>
+            <a href="#">العروض</a>
+            <a href="#">تواصل معنا</a>
+        </nav>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2>صحتك وجمالك يهمنا</h2>
+            <p>منتجات أصلية - توصيل سريع - دفع آمن</p>
+            <button onclick="window.location.href='#products'">تسوق الآن</button>
+        </div>
+    </section>
+
+    <!-- Brand Filter -->
+    <section class="brand-filter-section">
+        <div class="brand-filter-container">
+            <label>🏷️ تصفية حسب الماركة:</label>
+            <select id="brandFilter" onchange="filterByBrand()">
+                <option value="all">جميع الماركات</option>
+            </select>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section class="products-section" id="products">
+        <h2>منتجاتنا</h2>
+        <div class="products-grid" id="productsGrid">
+        </div>
+    </section>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/963981779965" class="whatsapp-float" target="_blank" title="تواصل معنا واتساب">
+        💬
+    </a>
+
+    <!-- Dark Mode Toggle -->
+    <button class="dark-mode-toggle-main" onclick="toggleDarkMode()" id="darkModeBtn" title="الوضع الليلي">🌙</button>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Yellow Day</h3>
+                <p>صيدليتك الموثوقة - منتجات أصلية 100%</p>
+            </div>
+            <div class="footer-section">
+                <h3>روابط سريعة</h3>
+                <a href="#">سياسة الخصوصية</a>
+                <a href="#">الشروط والأحكام</a>
+                <a href="#">اتصل بنا</a>
+            </div>
+            <div class="footer-section">
+                <h3>تواصل معنا</h3>
+                <p>📞 +963 981 779 965</p>
+                <p>📍 سوريا</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Yellow Day - جميع الحقوق محفوظة</p>
+        </div>
+    </footer>
+
+    <script src="js/supabase.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.getElementById('darkModeBtn');
+            const isDark = document.body.classList.contains('dark-mode');
+            btn.textContent = isDark ? '☀️' : '🌙';
+            btn.title = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+            localStorage.setItem('yellowDayDarkMode', isDark ? 'on' : 'off');
+        }
+        if (localStorage.getItem('yellowDayDarkMode') === 'on') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('darkModeBtn').textContent = '☀️';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إتمام الطلب - Yellow Day</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/supabase.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="logo">
+                <img src="pharmacy logo.jpeg" alt="Yellow Day" class="logo-img">
+            </div>
+            <div class="user-menu">
+                <a href="index.html">الرئيسية</a>
+                <a href="cart.html">🛒 <span id="cartCount">0</span></a>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-container" style="max-width: 650px;">
+        <h2>إتمام الطلب</h2>
+        <div style="background:#f9f9f9;padding:18px;border-radius:10px;margin-bottom:20px;" id="orderSummary"></div>
+        
+        <form id="checkoutForm">
+            <div class="form-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="checkoutName" required>
+            </div>
+            <div class="form-group">
+                <label>رقم الهاتف للتواصل</label>
+                <input type="tel" id="checkoutPhone" placeholder="09XXXXXXXX" required>
+                <small style="color:#888;">سيتم التواصل معك عبر الواتساب لتأكيد الطلب والدفع</small>
+            </div>
+            <div class="form-group">
+                <label>المحافظة</label>
+                <select id="checkoutGovernorate" required>
+                    <option value="">اختر المحافظة</option>
+                    <option>دمشق</option><option>ريف دمشق</option><option>حلب</option>
+                    <option>حمص</option><option>حماة</option><option>اللاذقية</option>
+                    <option>طرطوس</option><option>دير الزور</option><option>الرقة</option>
+                    <option>الحسكة</option><option>إدلب</option><option>درعا</option>
+                    <option>السويداء</option><option>القنيطرة</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>العنوان التفصيلي للتوصيل</label>
+                <textarea id="checkoutAddress" rows="3" placeholder="الشارع - الحي - رقم البناء - أقرب معلم" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>ملاحظات إضافية (اختياري)</label>
+                <textarea id="checkoutNotes" rows="2" placeholder="أي ملاحظات تريد إضافتها..."></textarea>
+            </div>
+            <button type="submit" class="btn">إرسال الطلب عبر واتساب</button>
+        </form>
+    </div>
+
+    <button class="dark-mode-toggle-main" onclick="toggleDarkMode()" id="darkModeBtn" title="الوضع الليلي">🌙</button>
+
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.getElementById('darkModeBtn');
+            const isDark = document.body.classList.contains('dark-mode');
+            btn.textContent = isDark ? '☀️' : '🌙';
+            btn.title = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+            localStorage.setItem('yellowDayDarkMode', isDark ? 'on' : 'off');
+        }
+        if (localStorage.getItem('yellowDayDarkMode') === 'on') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('darkModeBtn').textContent = '☀️';
+        }
+
+        let checkoutProducts = [];
+        async function loadCheckoutProducts() { checkoutProducts = await supabase.getProducts(); }
+        function getProductById(id) { return checkoutProducts.find(p => p.id === id); }
+        function getCart() { return JSON.parse(localStorage.getItem('yellowDayCart') || '[]'); }
+        function updateCartCountGlobal() {
+            const cart = getCart(); const count = cart.reduce((t, i) => t + i.quantity, 0);
+            document.querySelectorAll('#cartCount').forEach(e => { e.textContent = count; e.style.display = count > 0 ? 'flex' : 'none'; });
+        }
+        
+        function renderOrderSummary() {
+            const cart = getCart(); const summary = document.getElementById('orderSummary'); let total = 0;
+            if (cart.length === 0) { summary.innerHTML = '<p style="text-align:center;color:#888;">السلة فارغة</p>'; return; }
+            let html = '<h4 style="margin-bottom:12px;">📦 ملخص الطلب:</h4>';
+            cart.forEach(item => {
+                const product = getProductById(item.productId);
+                if (product) { const sub = product.price * item.quantity; total += sub;
+                    html += `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #ddd;"><span>${product.nameAr} × ${item.quantity}</span><span>${sub} دولار</span></div>`; }
+            });
+            html += `<div style="display:flex;justify-content:space-between;padding-top:12px;font-weight:800;font-size:17px;border-top:2px solid #333;"><span>💰 المجموع:</span><span>${total} دولار</span></div>`;
+            summary.innerHTML = html;
+        }
+        
+        function fillUserData() {
+            const user = JSON.parse(localStorage.getItem('yellowDayUser'));
+            if (user) {
+                document.getElementById('checkoutName').value = user.name || '';
+                document.getElementById('checkoutPhone').value = user.phone || '';
+                document.getElementById('checkoutGovernorate').value = user.governorate || '';
+                document.getElementById('checkoutAddress').value = user.address || '';
+            }
+        }
+        
+        document.getElementById('checkoutForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const cart = getCart();
+            if (cart.length === 0) { alert('السلة فارغة!'); window.location.href = 'index.html'; return; }
+            const name = document.getElementById('checkoutName').value.trim();
+            const phone = document.getElementById('checkoutPhone').value.trim();
+            const governorate = document.getElementById('checkoutGovernorate').value;
+            const address = document.getElementById('checkoutAddress').value.trim();
+            const notes = document.getElementById('checkoutNotes').value.trim();
+            let total = 0, msg = `🛒 *طلب جديد من Yellow Day*%0A%0A👤 *الاسم:* ${name}%0A📞 *الهاتف:* ${phone}%0A📍 *المحافظة:* ${governorate}%0A🏠 *العنوان:* ${address}%0A`;
+            if (notes) msg += `📝 *ملاحظات:* ${notes}%0A`;
+            msg += `%0A--- 📋 الطلب ---%0A`;
+            cart.forEach(item => {
+                const product = getProductById(item.productId);
+                if (product) { const sub = product.price * item.quantity; total += sub;
+                    msg += `• ${product.nameAr} (${product.name}) × ${item.quantity} = ${sub} دولار%0A`; }
+            });
+            msg += `%0A💰 *المجموع الكلي:* ${total} دولار`;
+            
+            await supabase.addOrder({ id: Date.now(), date: new Date().toLocaleString('ar-SY'), customer: { name, phone, governorate, address }, items: cart, total: total, notes: notes, status: 'جديد' });
+            
+            for (const item of cart) {
+                const product = getProductById(item.productId);
+                if (product && product.inStock) {
+                    const newQty = Math.max(0, product.stockQuantity - item.quantity);
+                    await supabase.updateProduct(product.id, { name: product.name, nameAr: product.nameAr, price: product.price, category: product.category, desc: product.desc, fullDesc: product.fullDesc || '', imageColor: product.imageColor, inStock: newQty > 0, stockQuantity: newQty, ingredient: product.ingredient || '', deliveryFee: product.deliveryFee || 0, brand: product.brand || '' });
+                }
+            }
+            
+            localStorage.setItem('yellowDayCart', '[]');
+            window.open('https://wa.me/963981779965?text=' + msg, '_blank');
+            alert('✅ تم إرسال طلبك! سيتم التواصل معك قريباً.');
+            window.location.href = 'index.html';
+        });
+        
+        document.addEventListener('DOMContentLoaded', async function() { await loadCheckoutProducts(); renderOrderSummary(); fillUserData(); updateCartCountGlobal(); });
+    </script>
+</body>
+</html>

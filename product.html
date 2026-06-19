@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل المنتج - Yellow Day</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/supabase.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="logo">
+                <img src="pharmacy logo.jpeg" alt="Yellow Day" class="logo-img">
+            </div>
+            <div class="user-menu">
+                <a href="index.html">الرئيسية</a>
+                <a href="cart.html">🛒 <span id="cartCount">0</span></a>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-container" style="max-width: 850px;">
+        <div id="productDetail">
+            <p style="text-align:center;padding:40px;">⏳ جاري التحميل...</p>
+        </div>
+        <a href="index.html" style="display:inline-block;margin-top:15px;color:var(--primary-dark);">← العودة للمتجر</a>
+    </div>
+
+    <button class="dark-mode-toggle-main" onclick="toggleDarkMode()" id="darkModeBtn" title="الوضع الليلي">🌙</button>
+
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.getElementById('darkModeBtn');
+            const isDark = document.body.classList.contains('dark-mode');
+            btn.textContent = isDark ? '☀️' : '🌙';
+            btn.title = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+            localStorage.setItem('yellowDayDarkMode', isDark ? 'on' : 'off');
+        }
+        if (localStorage.getItem('yellowDayDarkMode') === 'on') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('darkModeBtn').textContent = '☀️';
+        }
+
+        async function loadProduct() {
+            const params = new URLSearchParams(window.location.search);
+            const id = parseInt(params.get('id'));
+            const allProducts = await supabase.getProducts();
+            const product = allProducts.find(p => p.id === id);
+            const detail = document.getElementById('productDetail');
+            
+            if (!product) {
+                detail.innerHTML = '<p style="text-align:center;padding:40px;">❌ المنتج غير موجود</p>';
+                return;
+            }
+            
+            let stockInfoHTML = '';
+            let buttonHTML = '';
+            
+            if (!product.inStock) {
+                stockInfoHTML = '<div class="stock-info-box stock-info-out">❌ هذا المنتج غير متوفر حالياً - نفذت الكمية</div>';
+                buttonHTML = '<button disabled style="width:100%;padding:14px;background:#ccc;color:#888;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:not-allowed;">غير متوفر حالياً</button>';
+            } else if (product.stockQuantity <= 3) {
+                stockInfoHTML = `<div class="stock-info-box stock-info-low">⚠️ كمية محدودة - متبقي ${product.stockQuantity} فقط</div>`;
+                buttonHTML = `<button class="add-to-cart-btn" onclick="addToCartProduct(${product.id})" style="width:100%;padding:14px;background:#FFB800;color:#1A1A2E;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;">أضف للسلة</button>`;
+            } else {
+                stockInfoHTML = `<div class="stock-info-box stock-info-available">✅ متوفر في المخزون (${product.stockQuantity})</div>`;
+                buttonHTML = `<button class="add-to-cart-btn" onclick="addToCartProduct(${product.id})" style="width:100%;padding:14px;background:#FFB800;color:#1A1A2E;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;">أضف للسلة</button>`;
+            }
+            
+            detail.innerHTML = `
+                <div class="product-detail-grid">
+                    <div class="product-detail-image" style="background:${product.imageColor};${!product.inStock ? 'opacity:0.5;' : ''}">
+                        <span>${product.name}</span>
+                        ${!product.inStock ? '<div class="sold-out-overlay">نفذت الكمية</div>' : ''}
+                    </div>
+                    <div class="product-detail-info">
+                        <h2>${product.nameAr}</h2>
+                        <p style="color:#888;">${product.name}</p>
+                        ${product.brand ? `<p style="color:#888;">🏷️ ${product.brand}</p>` : ''}
+                        ${product.ingredient ? `<p style="color:#888;">💊 ${product.ingredient}</p>` : ''}
+                        <p class="product-detail-price">${product.price} <span>دولار</span></p>
+                        <p style="color:#888;">📂 ${product.category||'غير محدد'}</p>
+                        ${stockInfoHTML}
+                        <p style="line-height:1.8;margin:15px 0;font-size:14px;">${product.fullDesc||product.desc}</p>
+                        ${buttonHTML}
+                    </div>
+                </div>`;
+        }
+        
+        function addToCartProduct(id) {
+            let cart = JSON.parse(localStorage.getItem('yellowDayCart')||'[]');
+            const existing = cart.find(i=>i.productId===id);
+            if(existing){existing.quantity+=1;}else{cart.push({productId:id,quantity:1});}
+            localStorage.setItem('yellowDayCart',JSON.stringify(cart));
+            updateCartCount();
+            const btn = document.querySelector('.add-to-cart-btn');
+            if(btn){btn.textContent='✓ تمت الإضافة';btn.style.background='#4CAF50';btn.style.color='white';
+            setTimeout(()=>{btn.textContent='أضف للسلة';btn.style.background='#FFB800';btn.style.color='#1A1A2E';},1500);}
+        }
+        
+        function updateCartCount(){
+            const cart=JSON.parse(localStorage.getItem('yellowDayCart')||'[]');
+            const count=cart.reduce((t,i)=>t+i.quantity,0);
+            document.querySelectorAll('#cartCount').forEach(e=>{e.textContent=count;e.style.display=count>0?'flex':'none';});
+        }
+        
+        document.addEventListener('DOMContentLoaded',function(){loadProduct();updateCartCount();});
+    </script>
+</body>
+</html>

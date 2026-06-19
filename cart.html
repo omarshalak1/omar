@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلة التسوق - Yellow Day</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/supabase.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="logo">
+                <img src="pharmacy logo.jpeg" alt="Yellow Day" class="logo-img">
+            </div>
+            <div class="user-menu">
+                <a href="index.html">الرئيسية</a>
+                <a href="account.html">حسابي</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-container" style="max-width: 750px;">
+        <h2>🛒 سلة التسوق</h2>
+        <div id="cartItems"></div>
+        <div id="cartEmpty" style="text-align:center;padding:40px;display:none;">
+            <p style="font-size:16px;color:#888;">السلة فارغة</p>
+            <a href="index.html" class="btn" style="display:inline-block;width:auto;margin-top:15px;">تصفح المنتجات</a>
+        </div>
+        <div id="cartSummary" style="display:none;">
+            <div class="total-row">
+                <span>المجموع الكلي:</span>
+                <span id="cartTotal">0 <span style="font-size:13px;">دولار</span></span>
+            </div>
+            <button class="btn" onclick="proceedToCheckout()">متابعة الشراء</button>
+            <button class="btn btn-outline" style="margin-top:8px;" onclick="window.location.href='index.html'">مواصلة التسوق</button>
+        </div>
+    </div>
+
+    <button class="dark-mode-toggle-main" onclick="toggleDarkMode()" id="darkModeBtn" title="الوضع الليلي">🌙</button>
+
+    <script src="js/cart.js"></script>
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.getElementById('darkModeBtn');
+            const isDark = document.body.classList.contains('dark-mode');
+            btn.textContent = isDark ? '☀️' : '🌙';
+            btn.title = isDark ? 'الوضع النهاري' : 'الوضع الليلي';
+            localStorage.setItem('yellowDayDarkMode', isDark ? 'on' : 'off');
+        }
+        if (localStorage.getItem('yellowDayDarkMode') === 'on') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('darkModeBtn').textContent = '☀️';
+        }
+    </script>
+</body>
+</html>
